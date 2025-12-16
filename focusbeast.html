@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusBeast - AI-Powered Task Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .focus-mode {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        }
+        
+        .reward-bounce {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translate3d(0,0,0); }
+            40%, 43% { transform: translate3d(0,-30px,0); }
+            70% { transform: translate3d(0,-15px,0); }
+            90% { transform: translate3d(0,-4px,0); }
+        }
+        
+        .timer-circle {
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 1s linear;
+        }
+        
+        .task-complete {
+            animation: taskComplete 0.8s ease-in-out;
+        }
+        
+        @keyframes taskComplete {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); background-color: #10b981; }
+            100% { transform: scale(1); }
+        }
+        
+        .ai-suggestion {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            animation: aiGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes aiGlow {
+            0% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(118, 75, 162, 0.5); }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-orange-400 rounded-full flex items-center justify-center">
+                        <span class="text-2xl">🦁</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-white">FocusBeast</h1>
+                    <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded-full">AI-Powered</span>
+                </div>
+                
+                <!-- Navigation Buttons -->
+                <div class="flex items-center space-x-4">
+                    <button id="homeBtn" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-xl font-semibold transition-all duration-200 border-2 border-white/30">
+                        🏠 Home
+                    </button>
+                    <button id="creditsBtn" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-xl font-semibold transition-all duration-200">
+                        💎 Credits
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="text-white text-right">
+                        <div class="text-sm opacity-80">Beast Level</div>
+                        <div class="font-bold text-lg" id="userLevel">1</div>
+                    </div>
+                    <div class="text-white text-right">
+                        <div class="text-sm opacity-80">Beast Points</div>
+                        <div class="font-bold text-lg" id="userXP">0</div>
+                    </div>
+                    <div class="text-white text-right">
+                        <div class="text-sm opacity-80">Streak</div>
+                        <div class="font-bold text-lg" id="userStreak">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Page Content -->
+    <div id="homePage" class="container mx-auto px-6 py-8">
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Task Management Section -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Add Task -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🎯 Create New Task</h2>
+                    <div class="space-y-4">
+                        <input type="text" id="taskInput" placeholder="What do you want to accomplish?" 
+                               class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <div class="flex space-x-4">
+                            <select id="taskPriority" class="px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="low">🟢 Low Priority</option>
+                                <option value="medium" selected>🟡 Medium Priority</option>
+                                <option value="high">🔴 High Priority</option>
+                            </select>
+                            <select id="taskDuration" class="px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="15">15 minutes</option>
+                                <option value="25" selected>25 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                            </select>
+                            <button id="addTaskBtn" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-pink-600 transition-all duration-200">
+                                Add Task
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Suggestions -->
+                <div id="aiSuggestions" class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow ai-suggestion hidden">
+                    <h3 class="text-xl font-bold text-white mb-4">🤖 AI Beast Suggestions</h3>
+                    <div id="suggestionsList" class="space-y-2">
+                        <!-- AI suggestions will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Active Tasks -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📋 Active Tasks</h3>
+                    <div id="tasksList" class="space-y-3">
+                        <div class="text-gray-500 text-center py-8">
+                            <div class="text-4xl mb-2">🎯</div>
+                            <p>No tasks yet! Add your first task above to start your focus journey.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer Section -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-8 card-shadow">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">⏰ Focus Timer</h2>
+                        <p class="text-gray-600" id="currentTaskName">Select a task to start focusing</p>
+                    </div>
+                    
+                    <!-- Timer Display -->
+                    <div class="flex justify-center mb-6">
+                        <div class="relative w-48 h-48">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                                <circle id="timerCircle" cx="50" cy="50" r="45" stroke="#10b981" stroke-width="8" fill="none" class="timer-circle"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div id="timeDisplay" class="text-3xl font-bold text-gray-800">25:00</div>
+                                    <div id="sessionType" class="text-sm text-gray-600 mt-1">Ready to Focus</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timer Controls -->
+                    <div class="flex justify-center space-x-4">
+                        <button id="startBtn" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105" disabled>
+                            Start Focus
+                        </button>
+                        <button id="pauseBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-2 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105" disabled>
+                            Pause
+                        </button>
+                        <button id="completeBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105" disabled>
+                            Complete Task
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Focus Mode Toggle -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🧘‍♂️ Beast Mode</h3>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600">Ultra-focused environment</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="focusMode" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Today's Stats -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Today's Beast Stats</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">Tasks Completed</span>
+                                <span class="font-semibold" id="tasksCompleted">0/5</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="tasksProgress" class="bg-green-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">Focus Time</span>
+                                <span class="font-semibold" id="totalFocusTime">0h 0m</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="focusTimeProgress" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">Beast Points Today</span>
+                                <span class="font-semibold" id="todayXP">0</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="xpProgress" class="bg-purple-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Achievements -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🏆 Beast Achievements</h3>
+                    <div id="achievementsList" class="space-y-3">
+                        <div class="text-gray-500 text-center py-4">
+                            Complete your first task to unlock achievements!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credit Points Page -->
+    <div id="creditsPage" class="container mx-auto px-6 py-8 hidden">
+        <div class="max-w-4xl mx-auto">
+            <!-- Credit Overview -->
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-8 card-shadow mb-8">
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4">💎</div>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">Beast Credit System</h1>
+                    <p class="text-gray-600 text-lg">Track your focus achievements and unlock rewards</p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl p-6 text-center">
+                        <div class="text-3xl mb-2">🏆</div>
+                        <div class="text-2xl font-bold text-purple-800" id="totalBeastPoints">0</div>
+                        <div class="text-purple-600 font-medium">Total Beast Points</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-xl p-6 text-center">
+                        <div class="text-3xl mb-2">👑</div>
+                        <div class="text-2xl font-bold text-blue-800" id="currentBeastLevel">1</div>
+                        <div class="text-blue-600 font-medium">Beast Level</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-100 to-red-100 rounded-xl p-6 text-center">
+                        <div class="text-3xl mb-2">🔥</div>
+                        <div class="text-2xl font-bold text-orange-800" id="currentStreak">0</div>
+                        <div class="text-orange-600 font-medium">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level Progress -->
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">🚀 Level Progress</h2>
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-600">Progress to Next Level</span>
+                        <span class="font-semibold" id="levelProgress">0/100 XP</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="levelProgressBar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-800 mb-2">Current Level Benefits</h4>
+                        <ul class="text-sm text-gray-600 space-y-1" id="currentLevelBenefits">
+                            <li>• Basic task management</li>
+                            <li>• Focus timer functionality</li>
+                            <li>• Achievement tracking</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-purple-800 mb-2">Next Level Rewards</h4>
+                        <ul class="text-sm text-purple-600 space-y-1" id="nextLevelRewards">
+                            <li>• Advanced AI suggestions</li>
+                            <li>• Custom themes unlock</li>
+                            <li>• Priority task bonuses</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit History -->
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">📈 Recent Activity</h2>
+                <div id="creditHistory" class="space-y-3">
+                    <div class="text-gray-500 text-center py-8">
+                        <div class="text-4xl mb-2">📊</div>
+                        <p>Complete tasks to see your credit history here!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Gallery -->
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-6 card-shadow">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">🏅 Achievement Gallery</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="achievementGallery">
+                    <!-- Achievement badges will be populated here -->
+                    <div class="bg-gray-100 rounded-lg p-4 text-center opacity-50">
+                        <div class="text-3xl mb-2">🌟</div>
+                        <div class="font-semibold text-gray-600">First Beast Task</div>
+                        <div class="text-sm text-gray-500">Complete your first task</div>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-4 text-center opacity-50">
+                        <div class="text-3xl mb-2">🔥</div>
+                        <div class="font-semibold text-gray-600">Task Master</div>
+                        <div class="text-sm text-gray-500">Complete 5 tasks in one day</div>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-4 text-center opacity-50">
+                        <div class="text-3xl mb-2">📅</div>
+                        <div class="font-semibold text-gray-600">Week Warrior</div>
+                        <div class="text-sm text-gray-500">Maintain 7-day streak</div>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-4 text-center opacity-50">
+                        <div class="text-3xl mb-2">👑</div>
+                        <div class="font-semibold text-gray-600">Beast Royalty</div>
+                        <div class="text-sm text-gray-500">Reach level 5</div>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-4 text-center opacity-50">
+                        <div class="text-3xl mb-2">🏆</div>
+                        <div class="font-semibold text-gray-600">Focus Champion</div>
+                        <div class="text-sm text-gray-500">Focus for 5+ hours total</div>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-4 text-center opacity-50">
+                        <div class="text-3xl mb-2">⚡</div>
+                        <div class="font-semibold text-gray-600">Speed Beast</div>
+                        <div class="text-sm text-gray-500">Complete 10 tasks in one day</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Task Completion Reward Modal -->
+    <div id="rewardModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center card-shadow reward-bounce">
+            <div class="text-6xl mb-4" id="rewardEmoji">🎉</div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2" id="rewardTitle">Task Conquered!</h3>
+            <p class="text-gray-600 mb-4" id="rewardMessage">You've unleashed your inner beast!</p>
+            <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl p-4 mb-6">
+                <div class="text-lg font-semibold text-purple-800" id="rewardXP">+50 Beast Points</div>
+                <div class="text-sm text-purple-600" id="rewardStreak">Streak: 1 day</div>
+            </div>
+            <button id="claimReward" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-pink-600 transition-all duration-200">
+                Claim Reward
+            </button>
+        </div>
+    </div>
+    
+    <!-- Focus Mode Overlay -->
+    <div id="focusOverlay" class="fixed inset-0 focus-mode hidden items-center justify-center z-40">
+        <div class="text-center text-white">
+            <div class="text-6xl mb-4">🦁</div>
+            <h2 class="text-3xl font-bold mb-2">Beast Mode Activated</h2>
+            <p class="text-xl opacity-80 mb-4" id="focusTaskName">Conquering your task</p>
+            <div id="focusTimeDisplay" class="text-5xl font-bold mb-8">25:00</div>
+            <div class="text-lg opacity-60 mb-8">Stay focused, beast! 💪</div>
+            <button id="exitFocus" class="bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200">
+                Exit Beast Mode
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class FocusBeast {
+            constructor() {
+                this.tasks = JSON.parse(localStorage.getItem('focusBeastTasks')) || [];
+                this.currentTask = null;
+                this.timeLeft = 25 * 60;
+                this.totalTime = 25 * 60;
+                this.isRunning = false;
+                this.timer = null;
+                this.userXP = parseInt(localStorage.getItem('focusBeastXP')) || 0;
+                this.userLevel = Math.floor(this.userXP / 100) + 1;
+                this.tasksCompletedToday = parseInt(localStorage.getItem('tasksCompletedToday')) || 0;
+                this.totalFocusMinutes = parseInt(localStorage.getItem('totalFocusMinutes')) || 0;
+                this.todayXP = parseInt(localStorage.getItem('todayXP')) || 0;
+                this.streak = parseInt(localStorage.getItem('focusStreak')) || 0;
+                this.focusModeActive = false;
+                
+                this.aiSuggestions = [
+                    "📚 Review lecture notes for 25 minutes",
+                    "✍️ Write essay outline for 45 minutes", 
+                    "🧮 Practice math problems for 30 minutes",
+                    "📖 Read textbook chapter for 60 minutes",
+                    "💻 Code practice session for 45 minutes",
+                    "🔬 Lab report writing for 90 minutes",
+                    "🎨 Creative project work for 60 minutes",
+                    "📝 Assignment research for 30 minutes"
+                ];
+                
+                this.initializeElements();
+                this.bindEvents();
+                this.updateDisplay();
+                this.renderTasks();
+                this.updateProgress();
+                this.showAISuggestions();
+            }
+            
+            initializeElements() {
+                this.timeDisplay = document.getElementById('timeDisplay');
+                this.timerCircle = document.getElementById('timerCircle');
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.completeBtn = document.getElementById('completeBtn');
+                this.taskInput = document.getElementById('taskInput');
+                this.addTaskBtn = document.getElementById('addTaskBtn');
+                this.tasksList = document.getElementById('tasksList');
+                this.currentTaskName = document.getElementById('currentTaskName');
+                this.focusModeToggle = document.getElementById('focusMode');
+                this.focusOverlay = document.getElementById('focusOverlay');
+                this.focusTimeDisplay = document.getElementById('focusTimeDisplay');
+                this.focusTaskName = document.getElementById('focusTaskName');
+                this.rewardModal = document.getElementById('rewardModal');
+                this.userXPDisplay = document.getElementById('userXP');
+                this.userLevelDisplay = document.getElementById('userLevel');
+                this.userStreakDisplay = document.getElementById('userStreak');
+                
+                // Navigation elements
+                this.homeBtn = document.getElementById('homeBtn');
+                this.creditsBtn = document.getElementById('creditsBtn');
+                this.homePage = document.getElementById('homePage');
+                this.creditsPage = document.getElementById('creditsPage');
+                
+                this.userXPDisplay.textContent = this.userXP;
+                this.userLevelDisplay.textContent = this.userLevel;
+                this.userStreakDisplay.textContent = this.streak;
+                
+                this.updateCreditsPage();
+            }
+            
+            bindEvents() {
+                this.addTaskBtn.addEventListener('click', () => this.addTask());
+                this.taskInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.addTask();
+                });
+                
+                this.startBtn.addEventListener('click', () => this.startTimer());
+                this.pauseBtn.addEventListener('click', () => this.pauseTimer());
+                this.completeBtn.addEventListener('click', () => this.completeTask());
+                
+                this.focusModeToggle.addEventListener('change', () => this.toggleFocusMode());
+                document.getElementById('exitFocus').addEventListener('click', () => {
+                    this.focusModeToggle.checked = false;
+                    this.toggleFocusMode();
+                });
+                
+                document.getElementById('claimReward').addEventListener('click', () => {
+                    this.hideRewardModal();
+                });
+                
+                // Navigation events
+                this.homeBtn.addEventListener('click', () => this.showHomePage());
+                this.creditsBtn.addEventListener('click', () => this.showCreditsPage());
+            }
+            
+            addTask() {
+                const taskText = this.taskInput.value.trim();
+                if (!taskText) return;
+                
+                const task = {
+                    id: Date.now(),
+                    text: taskText,
+                    priority: document.getElementById('taskPriority').value,
+                    duration: parseInt(document.getElementById('taskDuration').value),
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.tasks.unshift(task);
+                this.saveTasks();
+                this.renderTasks();
+                this.taskInput.value = '';
+                this.showAISuggestions();
+            }
+            
+            renderTasks() {
+                const activeTasks = this.tasks.filter(task => !task.completed);
+                
+                if (activeTasks.length === 0) {
+                    this.tasksList.innerHTML = `
+                        <div class="text-gray-500 text-center py-8">
+                            <div class="text-4xl mb-2">🎯</div>
+                            <p>No tasks yet! Add your first task above to start your focus journey.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                this.tasksList.innerHTML = activeTasks.map(task => {
+                    const priorityColors = {
+                        low: 'border-green-200 bg-green-50',
+                        medium: 'border-yellow-200 bg-yellow-50',
+                        high: 'border-red-200 bg-red-50'
+                    };
+                    
+                    const priorityEmojis = {
+                        low: '🟢',
+                        medium: '🟡', 
+                        high: '🔴'
+                    };
+                    
+                    return `
+                        <div class="task-item border-2 ${priorityColors[task.priority]} rounded-xl p-4 transition-all duration-200 hover:shadow-md">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="text-lg">${priorityEmojis[task.priority]}</span>
+                                        <h4 class="font-semibold text-gray-800">${task.text}</h4>
+                                    </div>
+                                    <div class="text-sm text-gray-600">
+                                        ⏱️ ${task.duration} minutes • ${task.priority} priority
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="focusBeast.selectTask(${task.id})" 
+                                            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+                                        Focus
+                                    </button>
+                                    <button onclick="focusBeast.deleteTask(${task.id})" 
+                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm transition-all duration-200">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            selectTask(taskId) {
+                this.currentTask = this.tasks.find(task => task.id === taskId);
+                if (this.currentTask) {
+                    this.timeLeft = this.currentTask.duration * 60;
+                    this.totalTime = this.currentTask.duration * 60;
+                    this.currentTaskName.textContent = `🎯 ${this.currentTask.text}`;
+                    this.startBtn.disabled = false;
+                    this.updateDisplay();
+                    this.updateCircle();
+                    
+                    // Highlight selected task
+                    document.querySelectorAll('.task-item').forEach(item => {
+                        item.classList.remove('ring-2', 'ring-blue-500');
+                    });
+                    event.target.closest('.task-item').classList.add('ring-2', 'ring-blue-500');
+                }
+            }
+            
+            deleteTask(taskId) {
+                this.tasks = this.tasks.filter(task => task.id !== taskId);
+                this.saveTasks();
+                this.renderTasks();
+                
+                if (this.currentTask && this.currentTask.id === taskId) {
+                    this.currentTask = null;
+                    this.currentTaskName.textContent = 'Select a task to start focusing';
+                    this.startBtn.disabled = true;
+                    this.resetTimer();
+                }
+            }
+            
+            startTimer() {
+                if (!this.currentTask) return;
+                
+                this.isRunning = true;
+                this.startBtn.disabled = true;
+                this.pauseBtn.disabled = false;
+                this.completeBtn.disabled = false;
+                
+                document.getElementById('sessionType').textContent = 'Focusing...';
+                
+                this.timer = setInterval(() => {
+                    this.timeLeft--;
+                    this.updateDisplay();
+                    this.updateCircle();
+                    
+                    if (this.timeLeft <= 0) {
+                        this.completeTask();
+                    }
+                }, 1000);
+            }
+            
+            pauseTimer() {
+                this.isRunning = false;
+                this.startBtn.disabled = false;
+                this.pauseBtn.disabled = true;
+                clearInterval(this.timer);
+                document.getElementById('sessionType').textContent = 'Paused';
+            }
+            
+            resetTimer() {
+                this.isRunning = false;
+                this.startBtn.disabled = this.currentTask ? false : true;
+                this.pauseBtn.disabled = true;
+                this.completeBtn.disabled = true;
+                clearInterval(this.timer);
+                this.timeLeft = this.totalTime;
+                this.updateDisplay();
+                this.updateCircle();
+                document.getElementById('sessionType').textContent = 'Ready to Focus';
+            }
+            
+            completeTask() {
+                if (!this.currentTask) return;
+                
+                this.isRunning = false;
+                clearInterval(this.timer);
+                
+                // Mark task as completed
+                this.currentTask.completed = true;
+                this.currentTask.completedAt = new Date().toISOString();
+                
+                // Calculate rewards
+                const baseXP = this.currentTask.duration * 2; // 2 XP per minute
+                const priorityBonus = {
+                    low: 1,
+                    medium: 1.2,
+                    high: 1.5
+                };
+                const xpEarned = Math.floor(baseXP * priorityBonus[this.currentTask.priority]);
+                
+                // Update stats
+                this.userXP += xpEarned;
+                this.todayXP += xpEarned;
+                this.tasksCompletedToday++;
+                this.totalFocusMinutes += this.currentTask.duration;
+                this.streak++;
+                
+                // Save progress
+                this.saveProgress();
+                
+                // Update level
+                const newLevel = Math.floor(this.userXP / 100) + 1;
+                const leveledUp = newLevel > this.userLevel;
+                this.userLevel = newLevel;
+                
+                this.showTaskReward(xpEarned, leveledUp);
+                this.addAchievement();
+                this.updateProgress();
+                this.renderTasks();
+                
+                // Reset for next task
+                this.currentTask = null;
+                this.currentTaskName.textContent = 'Select a task to start focusing';
+                this.resetTimer();
+            }
+            
+            showTaskReward(xpEarned, leveledUp) {
+                const modal = this.rewardModal;
+                const emoji = document.getElementById('rewardEmoji');
+                const title = document.getElementById('rewardTitle');
+                const message = document.getElementById('rewardMessage');
+                const xpDisplay = document.getElementById('rewardXP');
+                const streakDisplay = document.getElementById('rewardStreak');
+                
+                const rewardMessages = [
+                    "You've unleashed your inner beast! 🦁",
+                    "Task conquered like a true beast! 💪",
+                    "Your focus power is growing stronger! ⚡",
+                    "Another victory for the focus beast! 🏆",
+                    "You're becoming unstoppable! 🚀"
+                ];
+                
+                if (leveledUp) {
+                    emoji.textContent = '🎊';
+                    title.textContent = 'Beast Level Up!';
+                    message.textContent = `You've reached Beast Level ${this.userLevel}!`;
+                    xpDisplay.textContent = `+${xpEarned} Beast Points • Level ${this.userLevel}`;
+                } else {
+                    emoji.textContent = '🎉';
+                    title.textContent = 'Task Conquered!';
+                    message.textContent = rewardMessages[Math.floor(Math.random() * rewardMessages.length)];
+                    xpDisplay.textContent = `+${xpEarned} Beast Points`;
+                }
+                
+                streakDisplay.textContent = `Beast Streak: ${this.streak} ${this.streak === 1 ? 'day' : 'days'}`;
+                
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                
+                this.userXPDisplay.textContent = this.userXP;
+                this.userLevelDisplay.textContent = this.userLevel;
+                this.userStreakDisplay.textContent = this.streak;
+            }
+            
+            hideRewardModal() {
+                this.rewardModal.classList.add('hidden');
+                this.rewardModal.classList.remove('flex');
+            }
+            
+            addAchievement() {
+                const achievementsList = document.getElementById('achievementsList');
+                const achievements = [];
+                
+                if (this.tasksCompletedToday === 1) {
+                    achievements.push({ emoji: '🌟', text: 'First Beast Task!' });
+                }
+                if (this.tasksCompletedToday === 5) {
+                    achievements.push({ emoji: '🔥', text: 'Task Master!' });
+                }
+                if (this.streak === 7) {
+                    achievements.push({ emoji: '📅', text: 'Week Warrior!' });
+                }
+                if (this.userLevel === 5) {
+                    achievements.push({ emoji: '👑', text: 'Beast Royalty!' });
+                }
+                if (this.totalFocusMinutes >= 300) {
+                    achievements.push({ emoji: '🏆', text: 'Focus Champion!' });
+                }
+                
+                if (achievements.length > 0) {
+                    achievementsList.innerHTML = '';
+                    achievements.forEach(achievement => {
+                        const div = document.createElement('div');
+                        div.className = 'flex items-center space-x-3 bg-gradient-to-r from-yellow-50 to-orange-50 p-3 rounded-lg border border-yellow-200';
+                        div.innerHTML = `
+                            <span class="text-2xl">${achievement.emoji}</span>
+                            <span class="font-medium text-gray-800">${achievement.text}</span>
+                        `;
+                        achievementsList.appendChild(div);
+                    });
+                }
+            }
+            
+            showAISuggestions() {
+                if (this.tasks.filter(t => !t.completed).length < 3) {
+                    const suggestions = this.aiSuggestions
+                        .sort(() => 0.5 - Math.random())
+                        .slice(0, 3);
+                    
+                    const suggestionsList = document.getElementById('suggestionsList');
+                    const aiSuggestions = document.getElementById('aiSuggestions');
+                    
+                    suggestionsList.innerHTML = suggestions.map(suggestion => `
+                        <button onclick="focusBeast.addSuggestedTask('${suggestion}')" 
+                                class="w-full text-left bg-white/20 hover:bg-white/30 text-white p-3 rounded-lg transition-all duration-200">
+                            ${suggestion}
+                        </button>
+                    `).join('');
+                    
+                    aiSuggestions.classList.remove('hidden');
+                } else {
+                    document.getElementById('aiSuggestions').classList.add('hidden');
+                }
+            }
+            
+            addSuggestedTask(suggestion) {
+                const taskText = suggestion.replace(/^[^\s]+\s/, ''); // Remove emoji
+                const duration = suggestion.includes('90') ? 90 : 
+                               suggestion.includes('60') ? 60 :
+                               suggestion.includes('45') ? 45 :
+                               suggestion.includes('30') ? 30 : 25;
+                
+                const task = {
+                    id: Date.now(),
+                    text: taskText,
+                    priority: 'medium',
+                    duration: duration,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.tasks.unshift(task);
+                this.saveTasks();
+                this.renderTasks();
+                this.showAISuggestions();
+            }
+            
+            toggleFocusMode() {
+                this.focusModeActive = this.focusModeToggle.checked;
+                
+                if (this.focusModeActive) {
+                    this.focusOverlay.classList.remove('hidden');
+                    this.focusOverlay.classList.add('flex');
+                    document.body.style.overflow = 'hidden';
+                    
+                    if (this.currentTask) {
+                        this.focusTaskName.textContent = `Conquering: ${this.currentTask.text}`;
+                    }
+                } else {
+                    this.focusOverlay.classList.add('hidden');
+                    this.focusOverlay.classList.remove('flex');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+            
+            updateDisplay() {
+                const minutes = Math.floor(this.timeLeft / 60);
+                const seconds = this.timeLeft % 60;
+                const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                this.timeDisplay.textContent = timeString;
+                
+                if (this.focusModeActive) {
+                    this.focusTimeDisplay.textContent = timeString;
+                }
+            }
+            
+            updateCircle() {
+                const progress = (this.totalTime - this.timeLeft) / this.totalTime;
+                const circumference = 283;
+                const offset = circumference - (progress * circumference);
+                this.timerCircle.style.strokeDashoffset = offset;
+            }
+            
+            updateProgress() {
+                // Tasks progress
+                const tasksProgress = Math.min((this.tasksCompletedToday / 5) * 100, 100);
+                document.getElementById('tasksCompleted').textContent = `${this.tasksCompletedToday}/5`;
+                document.getElementById('tasksProgress').style.width = `${tasksProgress}%`;
+                
+                // Focus time progress
+                const focusHours = Math.floor(this.totalFocusMinutes / 60);
+                const focusMinutes = this.totalFocusMinutes % 60;
+                const focusTimeProgress = Math.min((this.totalFocusMinutes / 240) * 100, 100);
+                
+                document.getElementById('totalFocusTime').textContent = `${focusHours}h ${focusMinutes}m`;
+                document.getElementById('focusTimeProgress').style.width = `${focusTimeProgress}%`;
+                
+                // XP progress
+                const xpProgress = Math.min((this.todayXP / 200) * 100, 100);
+                document.getElementById('todayXP').textContent = this.todayXP;
+                document.getElementById('xpProgress').style.width = `${xpProgress}%`;
+            }
+            
+            saveTasks() {
+                localStorage.setItem('focusBeastTasks', JSON.stringify(this.tasks));
+            }
+            
+            saveProgress() {
+                localStorage.setItem('focusBeastXP', this.userXP);
+                localStorage.setItem('tasksCompletedToday', this.tasksCompletedToday);
+                localStorage.setItem('totalFocusMinutes', this.totalFocusMinutes);
+                localStorage.setItem('todayXP', this.todayXP);
+                localStorage.setItem('focusStreak', this.streak);
+                this.saveTasks();
+                this.updateCreditsPage();
+            }
+            
+            showHomePage() {
+                this.homePage.classList.remove('hidden');
+                this.creditsPage.classList.add('hidden');
+                this.homeBtn.classList.add('border-2', 'border-white/30');
+                this.creditsBtn.classList.remove('border-2', 'border-white/30');
+            }
+            
+            showCreditsPage() {
+                this.homePage.classList.add('hidden');
+                this.creditsPage.classList.remove('hidden');
+                this.homeBtn.classList.remove('border-2', 'border-white/30');
+                this.creditsBtn.classList.add('border-2', 'border-white/30');
+                this.updateCreditsPage();
+            }
+            
+            updateCreditsPage() {
+                // Update credit overview
+                document.getElementById('totalBeastPoints').textContent = this.userXP;
+                document.getElementById('currentBeastLevel').textContent = this.userLevel;
+                document.getElementById('currentStreak').textContent = this.streak;
+                
+                // Update level progress
+                const currentLevelXP = this.userXP % 100;
+                const progressPercent = currentLevelXP;
+                document.getElementById('levelProgress').textContent = `${currentLevelXP}/100 XP`;
+                document.getElementById('levelProgressBar').style.width = `${progressPercent}%`;
+                
+                // Update level benefits
+                this.updateLevelBenefits();
+                
+                // Update credit history
+                this.updateCreditHistory();
+                
+                // Update achievement gallery
+                this.updateAchievementGallery();
+            }
+            
+            updateLevelBenefits() {
+                const currentBenefits = document.getElementById('currentLevelBenefits');
+                const nextRewards = document.getElementById('nextLevelRewards');
+                
+                const levelBenefits = {
+                    1: ['• Basic task management', '• Focus timer functionality', '• Achievement tracking'],
+                    2: ['• AI task suggestions', '• Priority bonuses', '• Extended focus sessions'],
+                    3: ['• Custom themes', '• Advanced statistics', '• Streak multipliers'],
+                    4: ['• Beast mode enhancements', '• Weekly challenges', '• Social features'],
+                    5: ['• Master beast status', '• All features unlocked', '• Exclusive rewards']
+                };
+                
+                const currentLevel = Math.min(this.userLevel, 5);
+                const nextLevel = Math.min(currentLevel + 1, 5);
+                
+                currentBenefits.innerHTML = levelBenefits[currentLevel].map(benefit => `<li>${benefit}</li>`).join('');
+                
+                if (nextLevel <= 5 && nextLevel > currentLevel) {
+                    nextRewards.innerHTML = levelBenefits[nextLevel].map(benefit => `<li>${benefit}</li>`).join('');
+                } else {
+                    nextRewards.innerHTML = '<li>• You\'ve reached maximum level!</li><li>• Keep earning points for achievements</li>';
+                }
+            }
+            
+            updateCreditHistory() {
+                const completedTasks = this.tasks.filter(task => task.completed).slice(0, 10);
+                const historyContainer = document.getElementById('creditHistory');
+                
+                if (completedTasks.length === 0) {
+                    historyContainer.innerHTML = `
+                        <div class="text-gray-500 text-center py-8">
+                            <div class="text-4xl mb-2">📊</div>
+                            <p>Complete tasks to see your credit history here!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                historyContainer.innerHTML = completedTasks.map(task => {
+                    const date = new Date(task.completedAt).toLocaleDateString();
+                    const time = new Date(task.completedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    const baseXP = task.duration * 2;
+                    const priorityBonus = { low: 1, medium: 1.2, high: 1.5 };
+                    const xpEarned = Math.floor(baseXP * priorityBonus[task.priority]);
+                    
+                    const priorityColors = {
+                        low: 'bg-green-100 text-green-800',
+                        medium: 'bg-yellow-100 text-yellow-800',
+                        high: 'bg-red-100 text-red-800'
+                    };
+                    
+                    return `
+                        <div class="flex items-center justify-between bg-gray-50 rounded-lg p-4">
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-800">${task.text}</div>
+                                <div class="text-sm text-gray-600">${date} at ${time}</div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="px-2 py-1 rounded-full text-xs font-medium ${priorityColors[task.priority]}">
+                                    ${task.priority} priority
+                                </span>
+                                <div class="text-right">
+                                    <div class="font-bold text-purple-600">+${xpEarned} XP</div>
+                                    <div class="text-xs text-gray-500">${task.duration}min</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            updateAchievementGallery() {
+                const achievements = [
+                    { id: 'first_task', emoji: '🌟', name: 'First Beast Task', desc: 'Complete your first task', unlocked: this.tasksCompletedToday >= 1 },
+                    { id: 'task_master', emoji: '🔥', name: 'Task Master', desc: 'Complete 5 tasks in one day', unlocked: this.tasksCompletedToday >= 5 },
+                    { id: 'week_warrior', emoji: '📅', name: 'Week Warrior', desc: 'Maintain 7-day streak', unlocked: this.streak >= 7 },
+                    { id: 'beast_royalty', emoji: '👑', name: 'Beast Royalty', desc: 'Reach level 5', unlocked: this.userLevel >= 5 },
+                    { id: 'focus_champion', emoji: '🏆', name: 'Focus Champion', desc: 'Focus for 5+ hours total', unlocked: this.totalFocusMinutes >= 300 },
+                    { id: 'speed_beast', emoji: '⚡', name: 'Speed Beast', desc: 'Complete 10 tasks in one day', unlocked: this.tasksCompletedToday >= 10 }
+                ];
+                
+                const gallery = document.getElementById('achievementGallery');
+                gallery.innerHTML = achievements.map(achievement => {
+                    const unlockedClass = achievement.unlocked ? 
+                        'bg-gradient-to-br from-yellow-100 to-orange-100 border-2 border-yellow-300' : 
+                        'bg-gray-100 opacity-50';
+                    
+                    return `
+                        <div class="${unlockedClass} rounded-lg p-4 text-center transition-all duration-300">
+                            <div class="text-3xl mb-2">${achievement.emoji}</div>
+                            <div class="font-semibold text-gray-800">${achievement.name}</div>
+                            <div class="text-sm text-gray-600">${achievement.desc}</div>
+                            ${achievement.unlocked ? '<div class="text-xs text-green-600 font-medium mt-1">✓ Unlocked</div>' : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        // Initialize the app
+        let focusBeast;
+        document.addEventListener('DOMContentLoaded', () => {
+            focusBeast = new FocusBeast();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97c786eeb6708b82',t:'MTc1NzQyOTczMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
